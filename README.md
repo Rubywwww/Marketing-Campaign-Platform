@@ -2,7 +2,7 @@
 
 One place to run a webinar campaign end to end: the request, the automated setup across six tools, approvals, to-dos, files and activity.
 
-**[Try the interactive demo](https://rubywwww.github.io/marketing-campaign-platform/)** (fictional data)
+**[Try the interactive demo](https://rubywwww.github.io/Marketing-Campaign-Platform/)** (fictional data)
 
 ![Demo walkthrough](demo.gif)
 
