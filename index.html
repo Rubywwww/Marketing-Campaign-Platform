@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marketing Campaign Platform</title>
+<style>
+:root{
+  --bg:#fbfaf7;--panel:#fff;--fg:#1d1d1b;--body:#45443f;--quiet:#7a786f;--line:#e6e3da;--soft:#f2efe7;
+  --acc:#2f5bd3;--acc-soft:#e7edfc;--ok:#2f7d5b;--ok-soft:#e2f2ea;--warn:#b7791f;--warn-soft:#fbf1dc;--bad:#c23b2e;--bad-soft:#fbe6e3;--vio:#8a5cd1;--vio-soft:#f0e9fb;
+  --r:12px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#151513;--panel:#1e1e1b;--fg:#f2f0ea;--body:#cfccc2;--quiet:#96938a;--line:#33322d;--soft:#262622;
+  --acc:#7d9cf0;--acc-soft:#22294a;--ok:#6cc59b;--ok-soft:#1b3a2c;--warn:#e3b04f;--warn-soft:#3a2f17;--bad:#f0786b;--bad-soft:#45201c;--vio:#b394ea;--vio-soft:#2e2540;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 64px}
+header.top{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+h1{margin:0;font-size:28px;letter-spacing:-.02em}
+h2{margin:0 0 12px;font-size:19px}
+h3{margin:0;font-size:15px}
+.badge{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--warn-soft);border:1px solid var(--line)}
+nav.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px}
+nav.tabs button{border:0;background:none;padding:10px 14px;color:var(--body);border-bottom:2px solid transparent;margin-bottom:-1px}
+nav.tabs button[aria-current="page"]{color:var(--fg);font-weight:600;border-bottom-color:var(--fg)}
+.runner{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 16px;margin-bottom:20px;font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--quiet);display:inline-block}
+.dot.on{background:var(--ok);box-shadow:0 0 0 4px var(--ok-soft)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:1/-1}
+@media(max-width:900px){.c4,.c5,.c7,.c8{grid-column:1/-1}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.kpi .n{font-size:34px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:13px;color:var(--quiet)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap;align-self:flex-start;height:fit-content}
+.st-Done,.st-Approved{background:var(--ok-soft);color:var(--ok)}
+.st-Running{background:var(--acc-soft);color:var(--acc)}
+.st-Queued,.st-Locked,.st-Skipped,.st-Notyet,.st-Todo{background:var(--soft);color:var(--quiet)}
+.st-Waiting{background:var(--warn-soft);color:var(--warn)}
+.st-Revising{background:var(--vio-soft);color:var(--vio)}
+.st-Inprogress{background:var(--acc-soft);color:var(--acc)}
+.muted{color:var(--quiet)}.small{font-size:13px}.xs{font-size:12px}.body{color:var(--body)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--quiet);text-transform:uppercase;letter-spacing:.06em;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.tw{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.btn{border:1px solid var(--fg);background:var(--fg);color:var(--bg);border-radius:8px;padding:8px 14px;font-weight:500}
+.btn.sec{background:none;color:var(--fg)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn[disabled]{opacity:.4;cursor:default}
+.chain{display:flex;flex-direction:column;gap:8px}
+.step{border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.step>button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:12px 14px;cursor:pointer}
+.step .n{width:26px;height:26px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--quiet)}
+.step.Done .n{background:var(--ok);color:#fff}
+.step.Running .n{background:var(--acc);color:#fff}
+.step.Running{border-color:var(--acc)}
+.step .det{padding:0 14px 14px 54px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.step .det{grid-template-columns:1fr}}
+.step .det b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--quiet);margin-bottom:4px}
+.round{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--quiet);margin:14px 0 2px}
+.tool{font-size:12px;color:var(--quiet)}
+.appr{display:flex;flex-direction:column;gap:12px}
+.ap{border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--panel)}
+.ap textarea{width:100%;min-height:54px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sub{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 16px;flex-wrap:wrap}
+.sub button{border:0;background:none;padding:8px 12px;color:var(--body);border-bottom:2px solid transparent;margin-bottom:-1px}
+.sub button[aria-current="page"]{color:var(--fg);font-weight:600;border-bottom-color:var(--fg)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:13px;font-weight:500}
+.field input,.field select,.field textarea{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.field textarea{min-height:90px}
+.form{max-width:640px}
+.note{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--body)}
+.flow{width:100%;height:auto}
+.flow text{fill:var(--fg);font-size:13px}.flow .q{fill:var(--quiet);font-size:11.5px}
+.flow rect.box{fill:var(--panel);stroke:var(--line)}
+.flow path{stroke:var(--quiet);fill:none;stroke-width:1.5}
+.dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;font-size:14px}.dl dt{color:var(--quiet)}.dl dd{margin:0}
+.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;min-width:90px}.bar span{display:block;height:100%;background:var(--ok)}
+.back{display:inline-block;margin-bottom:12px}
+.act .li{display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.act .li:last-child{border-bottom:0}
+select.inline{padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:13px}
+footer{margin-top:40px;color:var(--quiet);font-size:13px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Marketing Campaign Platform</h1>
+    <span class="badge">Demo: every campaign, person and link here is fictional</span>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Views"></nav>
+  <div class="runner"><span class="dot" id="rdot"></span><span id="rtxt"></span><span class="muted">In real life the runner checks for work every 10 minutes on weekdays. Here it runs about every second so you can watch.</span></div>
+  <main id="view"></main>
+  <footer>Built as a portfolio demo. The workflow mirrors a real internal tool; the campaigns, people and links are made up.</footer>
+</div>
+<script>
+(function(){
+'use strict';
+
+/* ---------- the setup chain ---------- */
+var STEPS = [
+  {id:'intake',round:1,name:'Intake',tool:'Platform',about:'Reads the request, checks the brief has an audience, date and hosts, and decides which steps apply.',files:[]},
+  {id:'kickoff',round:1,name:'Kickoff',tool:'Drive',about:'Creates the campaign folder with six subfolders and files the brief.',files:[['Drive','Campaign folder'],['Drive','Brief']]},
+  {id:'speaker',round:1,name:'Speaker kit',tool:'Drive',external:true,about:'Drafts the speaker pitch from the brief. Drafted only: a person always sends it.',files:[['Drive','Speaker pitch draft']],todo:'Send the speaker pitch'},
+  {id:'contrast',round:1,name:'Event setup',tool:'Contrast',about:'Creates the webinar event and schedules the post-event wrap-up for 9am the next working day.',files:[['Contrast','Event page']],todo:'Add the guest speaker to the event'},
+  {id:'hubspot',round:1,name:'HubSpot setup',tool:'HubSpot',about:'Builds the registration form, landing page, Workflows A and B, a touchpoint option and registrant lists from fixed templates.',files:[['HubSpot','Registration form'],['HubSpot','Landing page'],['HubSpot','Workflow A: confirmation'],['HubSpot','Workflow B: reminders']]},
+  {id:'icp',round:1,name:'ICP segments',tool:'HubSpot',about:'Turns the audience in the brief into HubSpot filters with real contact counts, split UK and US vs EU/EEA.',files:[['Drive','Target profiles']],approval:'icp'},
+  {id:'apollo',round:1,name:'Apollo plan',tool:'Apollo',about:'Works out the gap after HubSpot and plans top-up lists. Nothing is pulled until approved, because it spends credits.',files:[['Drive','Apollo top-up plan']],approval:'apollo'},
+  {id:'copy',round:1,name:'Copy and UTMs',tool:'Drive',about:'Builds the UTM sheet and a CopyDoc: insights, a persona by message matrix, 9 email drafts and seed questions.',files:[['Drive','UTM sheet'],['Drive','CopyDoc']],approval:'copy'},
+  {id:'advocacy',round:1,name:'Team advocacy',tool:'Drive',about:'Drafts LinkedIn posts and DMs the team can share to promote the event.',files:[['Drive','Advocacy posts']]},
+  {id:'segments',round:2,name:'Build segments',tool:'HubSpot',after:'icp',about:'The team builds the approved segments in HubSpot by hand.',files:[],todo:'Build HubSpot segments from the approved filters'},
+  {id:'apollo2',round:2,name:'Pull Apollo lists',tool:'Apollo',after:'apollo',about:'Pulls the approved top-up lists into Apollo.',files:[['Apollo','Top-up list: UK and US'],['Apollo','Top-up list: EU/EEA']]},
+  {id:'emails',round:2,name:'Load emails',tool:'Contrast',after:'copy',about:'Loads the 9 approved emails into Contrast.',files:[['Contrast','9 scheduled emails']]},
+  {id:'report',round:3,name:'Daily promo report',tool:'Slack',about:'From launch day to go-live, posts registrations, sources and ICP fit to Slack each morning.',files:[['Slack','Daily report thread']]},
+  {id:'post',round:3,name:'Post-event wrap-up',tool:'Drive',about:'At 9am the next working day: recap, repurposed content drafts, performance report, and promo tasks switched off.',files:[['Drive','Recap and repurposed drafts']]}
+];
+var APPROVALS = {
+  icp:{name:'ICP segment filters',doc:'Target profiles',why:'Check the audience and counts before anyone builds segments.'},
+  apollo:{name:'Apollo top-up lists',doc:'Apollo top-up plan',why:'Pulling lists spends credits.'},
+  copy:{name:'Copy (CopyDoc)',doc:'CopyDoc',why:'Nothing is loaded into emails until the copy is approved.'}
+};
+var PEOPLE = ['Ruby','Maria','Tom','Priya'];
+
+/* ---------- campaigns ---------- */
+var uid=1; function nid(){return 'c'+(uid++);}
+function mkCampaign(o){
+  var c={id:nid(),name:o.name,type:'Webinar',date:o.date,requester:o.requester,hosts:o.hosts,external:o.external,brief:o.brief,
+    steps:{},approvals:{},todos:[],files:[],activity:[]};
+  STEPS.forEach(function(s){c.steps[s.id]={status:(s.external&&!o.external)?'Skipped':(s.round===1?'Queued':'Locked'),open:false};});
+  Object.keys(APPROVALS).forEach(function(k){c.approvals[k]={status:'Notyet',feedback:'',version:1,fbText:''};});
+  log(c,o.requester,'Submitted the request');
+  return c;
+}
+function log(c,who,what){c.activity.unshift({t:clock(),who:who,what:what});}
+var T=0; function clock(){var m=540+T;T+=3;var h=Math.floor(m/60)%24,mm=m%60;return (h<10?'0':'')+h+':'+(mm<10?'0':'')+mm;}
+
+function finishStep(c,s){
+  var st=c.steps[s.id]; st.status='Done';
+  s.files.forEach(function(f){c.files.push({tool:f[0],name:f[1],by:'Runner'});});
+  if(s.todo&&s.id!=='segments')c.todos.push({text:s.todo,who:'Unassigned',status:'Todo',from:s.name});
+  if(s.approval){c.approvals[s.approval].status='Waiting';log(c,'Runner',APPROVALS[s.approval].name+' is ready for approval');}
+  else log(c,'Runner',s.name+' finished');
+}
+function seed(c,doneUntil){var stop=false;STEPS.forEach(function(s){if(stop||s.round!==1)return;if(c.steps[s.id].status==='Skipped')return;finishStep(c,s);if(s.id===doneUntil)stop=true;});}
+
+var CAMPAIGNS=[];
+(function(){
+  var a=mkCampaign({name:'Explainable AI for Credit Teams',date:'14 Jan',requester:'Maria',hosts:'Ruby and a guest from a lender',external:true,brief:'Credit risk and model risk leads at UK and EU lenders. Angle: explaining AI decisions to regulators.'});
+  seed(a,'advocacy');
+  ['icp','apollo','copy'].forEach(function(k){a.approvals[k].status='Approved';});
+  STEPS.forEach(function(s){if(s.round>=2){finishStep(a,s);}});
+  a.todos.forEach(function(t,i){t.status='Done';t.who=PEOPLE[i%4];});
+  a.todos.push({text:'Build HubSpot segments from the approved filters',who:'Tom',status:'Done',from:'Build segments'});
+  log(a,'Runner','Post-event wrap-up posted to Slack');
+  var b=mkCampaign({name:'AI in Claims: Hype or Help?',date:'28 Jan',requester:'Tom',hosts:'Ruby',external:false,brief:'Claims and operations leaders at insurers. Angle: where AI agents help and where they need checks.'});
+  seed(b,'advocacy');
+  CAMPAIGNS.push(b,a);
+})();
+
+/* ---------- state ---------- */
+var state={view:'how',cid:null,sub:'chain',running:true};
+var VIEWS=[['how','How it works'],['campaigns','Campaigns'],['request','New request']];
+
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pill(s,label){return '<span class="pill st-'+s+'">'+esc(label||({Notyet:'Not yet',Todo:'To do',Inprogress:'In progress',Waiting:'Waiting for approval'}[s]||s))+'</span>';}
+function cById(id){return CAMPAIGNS.filter(function(c){return c.id===id;})[0];}
+function sById(id){return STEPS.filter(function(s){return s.id===id;})[0];}
+function waiting(c){return Object.keys(c.approvals).filter(function(k){return c.approvals[k].status==='Waiting';}).length;}
+function openTodos(c){return c.todos.filter(function(t){return t.status!=='Done';}).length;}
+function progress(c){var ids=STEPS.filter(function(s){return c.steps[s.id].status!=='Skipped';});var d=ids.filter(function(s){return c.steps[s.id].status==='Done';}).length;return [d,ids.length];}
+function waitingOn(c){
+  var run=STEPS.filter(function(s){return c.steps[s.id].status==='Running'||c.steps[s.id].status==='Queued';})[0];
+  if(run)return 'Runner: '+run.name;
+  var w=Object.keys(c.approvals).filter(function(k){return c.approvals[k].status==='Waiting';});
+  if(w.length)return w.length+' approval'+(w.length>1?'s':'')+' waiting';
+  var rev=Object.keys(c.approvals).filter(function(k){return c.approvals[k].status==='Revising';});
+  if(rev.length)return 'Runner: revising '+APPROVALS[rev[0]].doc;
+  var p=progress(c);if(p[0]===p[1])return 'Done';
+  var t=openTodos(c);if(t)return t+' to-do'+(t>1?'s':'')+' open';
+  return 'Scheduled: reports';
+}
+
+/* ---------- the runner (simulated) ---------- */
+function tick(){
+  if(!state.running)return;
+  var changed=false;
+  CAMPAIGNS.forEach(function(c){
+    if(changed)return;
+    Object.keys(c.approvals).forEach(function(k){var a=c.approvals[k];if(!changed&&a.status==='Revising'){a.version++;a.status='Waiting';log(c,'Runner',APPROVALS[k].doc+' revised to v'+a.version+' and sent back for approval');changed=true;}});
+    if(changed)return;
+    for(var i=0;i<STEPS.length;i++){
+      var s=STEPS[i],st=c.steps[s.id];
+      if(st.status==='Running'){finishStep(c,s);if(s.id==='segments')c.todos.push({text:s.todo,who:'Unassigned',status:'Todo',from:s.name});changed=true;return;}
+      if(st.status==='Queued'){st.status='Running';changed=true;return;}
+    }
+    var reportsReady=['segments','apollo2','emails'].every(function(id){return c.steps[id].status==='Done';});
+    if(reportsReady){var r=STEPS.filter(function(s){return s.round===3&&c.steps[s.id].status==='Locked';})[0];if(r){c.steps[r.id].status='Queued';changed=true;}}
+  });
+  if(changed)render();
+}
+setInterval(tick,700);
+
+/* ---------- views ---------- */
+function vHow(){
+  function box(x,y,w,h,t,q,col){return '<rect class="box" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10" style="stroke:'+(col||'var(--line)')+'"/><text x="'+(x+14)+'" y="'+(y+24)+'" font-weight="600">'+t+'</text>'+(q||[]).map(function(l,i){return '<text class="q" x="'+(x+14)+'" y="'+(y+44+i*17)+'">'+l+'</text>';}).join('');}
+  var svg='<svg class="flow" viewBox="0 0 1100 330" role="img" aria-label="A request goes into the platform. A scheduled runner picks it up, runs Round 1 skills that create internal drafts, waits for approvals on the platform, then runs Round 2 steps and scheduled reporting.">'+
+   '<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--quiet);stroke:none"/></marker></defs>'+
+   box(10,20,190,90,'New request',['Name, brief, date,','hosts'],'var(--acc)')+
+   box(250,20,230,90,'Campaign Platform',['Holds the work: progress,','approvals, to-dos, files'],'var(--acc)')+
+   box(250,200,230,110,'Runner',['Scheduled task','Checks every 10 minutes,','weekdays 8am to 7pm'],'var(--vio)')+
+   box(540,20,250,110,'Round 1: internal drafts',['Drive, Contrast, HubSpot,','segments plan, Apollo plan,','copy, advocacy posts'])+
+   box(540,170,250,70,'Approvals',['ICP, Apollo, copy'],'var(--warn)')+
+   box(540,260,250,60,'Round 2',['Lists, emails, segments'])+
+   box(850,20,240,110,'Reporting',['Daily promo report','Post-event wrap-up','at 9am next working day'])+
+   box(850,200,240,110,'The team',['Approves or requests','changes, picks up to-dos,','sends anything personal'],'var(--ok)')+
+   '<path d="M200 65 L248 65" marker-end="url(#ar)"/>'+
+   '<path d="M330 110 L330 198" marker-end="url(#ar)"/><path d="M400 198 L400 112" marker-end="url(#ar)"/>'+
+   '<path d="M480 240 C510 240 510 80 538 75" marker-end="url(#ar)"/>'+
+   '<path d="M665 130 L665 168" marker-end="url(#ar)"/><path d="M665 240 L665 258" marker-end="url(#ar)"/>'+
+   '<path d="M790 75 L848 75" marker-end="url(#ar)"/>'+
+   '<path d="M848 245 C820 245 820 205 792 205" marker-end="url(#ar)"/>'+
+   '<path d="M790 290 C830 290 830 130 865 132" marker-end="url(#ar)"/>'+
+  '</svg>';
+  return '<div class="grid">'+
+   '<section class="panel c12"><h2>The flow</h2>'+svg+'</section>'+
+   '<section class="panel c7"><h2>The problem</h2><dl class="dl">'+
+    '<dt>The job</dt><dd>Every webinar means about 30 pieces of work across 6 tools: Drive, HubSpot, Contrast, Apollo, Slack and docs. Most of it is the same every time.</dd>'+
+    '<dt>Before</dt><dd>Claude skills already did the work. But requests lived in a Slack form, progress in a long Slack thread, links in a tracker sheet, and decisions in one person\'s Claude session. Hard to follow, and nobody else could answer.</dd>'+
+    '<dt>Now</dt><dd>One place for the whole campaign: request, progress, approvals, to-dos, files and activity. The team spends its time on topics, content and guests, not setup.</dd>'+
+   '</dl></section>'+
+   '<section class="panel c5"><h2>Safety rules</h2><dl class="dl">'+
+    '<dt>Round 1</dt><dd>Creates internal drafts only.</dd>'+
+    '<dt>Approvals</dt><dd>Anything that goes out or spends credits waits for a person to approve it.</dd>'+
+    '<dt>Changes</dt><dd>"Request changes" sends a doc back to be revised, then it returns for approval.</dd>'+
+    '<dt>People</dt><dd>Speaker messages are drafted, never auto-sent.</dd>'+
+   '</dl></section>'+
+   '<section class="c12"><h2>The setup chain</h2><div class="tw"><table><thead><tr><th>#</th><th>Step</th><th>Tool</th><th>Round</th><th>What it does</th></tr></thead><tbody>'+
+    STEPS.map(function(s,i){return '<tr><td class="muted">'+(i+1)+'</td><td><b>'+s.name+'</b>'+(s.approval?' '+pill('Waiting','Needs approval'):'')+'</td><td class="small">'+s.tool+'</td><td class="small">'+(s.round===3?'Scheduled':s.round)+'</td><td class="small body">'+esc(s.about)+'</td></tr>';}).join('')+
+   '</tbody></table></div></section>'+
+   '<section class="c12"><p class="note">Try it: open <b>New request</b>, submit a webinar and watch the runner work through Round 1. Then approve or request changes on the Approvals tab.</p></section>'+
+  '</div>';
+}
+
+function vCampaigns(){
+  var appr=CAMPAIGNS.reduce(function(n,c){return n+waiting(c);},0), todo=CAMPAIGNS.reduce(function(n,c){return n+openTodos(c);},0);
+  var live=CAMPAIGNS.filter(function(c){var p=progress(c);return p[0]<p[1];}).length;
+  return '<div class="kpis"><div class="kpi"><div class="n">'+appr+'</div><div class="l">Approvals waiting</div></div><div class="kpi"><div class="n">'+todo+'</div><div class="l">Open to-dos</div></div><div class="kpi"><div class="n">'+live+'</div><div class="l">Campaigns in progress</div></div><div class="kpi"><div class="n">'+CAMPAIGNS.length+'</div><div class="l">Campaigns</div></div></div>'+
+   '<div class="tw"><table><thead><tr><th>Campaign</th><th>Date</th><th>Requester</th><th>Progress</th><th>Waiting on</th></tr></thead><tbody>'+
+   CAMPAIGNS.map(function(c){var p=progress(c);return '<tr><td><a href="#" data-cid="'+c.id+'"><b>'+esc(c.name)+'</b></a><br><span class="xs muted">'+c.type+'</span></td><td class="small">'+esc(c.date)+'</td><td class="small">'+esc(c.requester)+'</td><td><div class="row"><div class="bar"><span style="width:'+(p[0]/p[1]*100).toFixed(0)+'%"></span></div><span class="xs muted">'+p[0]+'/'+p[1]+'</span></div></td><td class="small">'+esc(waitingOn(c))+'</td></tr>';}).join('')+
+   '</tbody></table></div>';
+}
+
+function vCampaign(){
+  var c=cById(state.cid); var p=progress(c), w=waiting(c), t=openTodos(c);
+  var subs=[['chain','Setup chain'],['approvals','Approvals'+(w?' ('+w+')':'')],['todos','To-dos'+(t?' ('+t+')':'')],['files','Files ('+c.files.length+')'],['activity','Activity']];
+  var head='<a href="#" class="back" data-view="campaigns">Back to campaigns</a><section class="panel"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">'+esc(c.name)+'</h2><span class="small muted">'+c.type+' . '+esc(c.date)+' . requested by '+esc(c.requester)+' . hosts: '+esc(c.hosts)+'</span></div><span class="small">'+esc(waitingOn(c))+'</span></div><p class="small body" style="margin:10px 0 0"><b>Brief:</b> '+esc(c.brief)+'</p><div class="row" style="margin-top:12px"><div class="bar" style="flex:1"><span style="width:'+(p[0]/p[1]*100).toFixed(0)+'%"></span></div><span class="xs muted">'+p[0]+' of '+p[1]+' steps done</span></div></section>'+
+   '<div class="sub" role="tablist">'+subs.map(function(s){return '<button data-sub="'+s[0]+'"'+(state.sub===s[0]?' aria-current="page"':'')+'>'+s[1]+'</button>';}).join('')+'</div>';
+  var body='';
+  if(state.sub==='chain'){
+    var r=0;
+    body='<div class="chain">'+STEPS.map(function(s,i){var st=c.steps[s.id];var hdr='';if(s.round!==r){r=s.round;hdr='<div class="round">'+(r===1?'Round 1: internal drafts':r===2?'Round 2: after approval':'Scheduled reporting')+'</div>';}
+      var files=STEPS[i].files.map(function(f){return f[0]+': '+f[1];});
+      var lbl=st.status==='Locked'&&s.after?'Waits for '+APPROVALS[s.after].name:st.status==='Locked'?'Scheduled':null;
+      return hdr+'<div class="step '+st.status+'"><button data-step="'+s.id+'" aria-expanded="'+st.open+'"><span class="n">'+(st.status==='Done'?'&#10003;':i+1)+'</span><span><b>'+s.name+'</b> <span class="tool">'+s.tool+'</span>'+(s.approval?' <span class="xs muted">. approval needed</span>':'')+'</span>'+pill(st.status,lbl)+'</button>'+
+        (st.open?'<div class="det"><div><b>Result</b>'+(st.status==='Done'&&files.length?files.map(function(f){return '<a href="#" data-sub="files" class="small">'+esc(f)+'</a>';}).join('<br>'):st.status==='Done'?'<span class="small muted">Nothing to link</span>':'<span class="small muted">Not run yet</span>')+'</div><div><b>About</b><span class="small body">'+esc(s.about)+'</span></div></div>':'')+'</div>';}).join('')+'</div>';
+  } else if(state.sub==='approvals'){
+    body='<div class="appr">'+Object.keys(APPROVALS).map(function(k){var A=APPROVALS[k],a=c.approvals[k];
+      var act=a.status==='Waiting'?'<textarea id="fb-'+k+'" placeholder="Feedback for the runner (needed for Request changes)"></textarea><div class="row"><button class="btn sm" data-approve="'+k+'">Approve</button><button class="btn sec sm" data-changes="'+k+'">Request changes</button><button class="btn sec sm" data-skip="'+k+'">Skip</button></div>':'';
+      return '<div class="ap"><div class="row" style="justify-content:space-between"><h3>'+A.name+'</h3>'+pill(a.status)+'</div><span class="small body">'+A.why+'</span><span class="small"><a href="#" data-sub="files">Open doc: '+A.doc+(a.version>1?' v'+a.version:'')+'</a></span>'+(a.fbText?'<span class="xs muted">Last feedback: '+esc(a.fbText)+'</span>':'')+act+'</div>';}).join('')+'</div>';
+  } else if(state.sub==='todos'){
+    body='<div class="row" style="margin-bottom:12px"><input id="newtodo" placeholder="Add a to-do" style="flex:1;min-width:220px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)"><button class="btn sm" data-addtodo="1">Add</button></div>'+
+     '<div class="tw"><table><thead><tr><th>To-do</th><th>From</th><th>Assignee</th><th>Status</th></tr></thead><tbody>'+
+     (c.todos.length?c.todos.map(function(t,i){return '<tr><td>'+esc(t.text)+'</td><td class="small muted">'+esc(t.from)+'</td><td><select class="inline" data-assign="'+i+'" aria-label="Assignee">'+['Unassigned'].concat(PEOPLE).map(function(p){return '<option'+(p===t.who?' selected':'')+'>'+p+'</option>';}).join('')+'</select></td><td><select class="inline" data-tstatus="'+i+'" aria-label="Status">'+[['Todo','To do'],['Inprogress','In progress'],['Done','Done']].map(function(s){return '<option value="'+s[0]+'"'+(s[0]===t.status?' selected':'')+'>'+s[1]+'</option>';}).join('')+'</select></td></tr>';}).join(''):'<tr><td colspan="4" class="muted">No to-dos yet. Steps add them as they finish.</td></tr>')+
+     '</tbody></table></div>';
+  } else if(state.sub==='files'){
+    body='<div class="row" style="margin-bottom:12px"><select id="newfiletool" class="inline" aria-label="Where the file lives" style="padding:8px 10px">'+['Drive','HubSpot','Contrast','Apollo','Slack','Other'].map(function(t){return '<option>'+t+'</option>';}).join('')+'</select><input id="newfile" placeholder="Add a file: name or link" style="flex:1;min-width:220px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)"><button class="btn sm" data-addfile="1">Add</button></div>'+
+     '<div class="tw"><table><thead><tr><th>Tool</th><th>File</th><th>Added by</th></tr></thead><tbody>'+(c.files.length?c.files.map(function(f){return '<tr><td class="small">'+f.tool+'</td><td><a href="#" data-fake="1">'+esc(f.name)+'</a></td><td class="small muted">'+f.by+'</td></tr>';}).join(''):'<tr><td colspan="3" class="muted">Files appear here as each step finishes.</td></tr>')+'</tbody></table></div>';
+  } else {
+    body='<section class="panel act">'+c.activity.map(function(a){return '<div class="li"><span class="small muted">'+a.t+'</span><span><b>'+esc(a.who)+'</b> '+esc(a.what)+'</span></div>';}).join('')+'</section>';
+  }
+  return head+body;
+}
+
+function vRequest(){
+  return '<div class="form"><p class="note" style="margin-top:0">A short form replaces the old Slack intake. When you submit, the runner picks it up on its next check.</p>'+
+   '<div class="field"><label for="f-name">Campaign name</label><input id="f-name" value="Can You Audit an AI Agent?"></div>'+
+   '<div class="field"><label for="f-type">Type</label><select id="f-type"><option>Webinar</option><option disabled>Report campaign (coming soon)</option><option disabled>Offline event (coming soon)</option></select></div>'+
+   '<div class="field"><label for="f-req">Requester</label><select id="f-req">'+PEOPLE.map(function(p){return '<option>'+p+'</option>';}).join('')+'</select></div>'+
+   '<div class="field"><label for="f-date">Date</label><input id="f-date" value="11 Feb"></div>'+
+   '<div class="field"><label for="f-hosts">Hosts</label><input id="f-hosts" value="Ruby and a guest from an audit firm"></div>'+
+   '<div class="field"><label><input type="checkbox" id="f-ext" checked> External guest speaker</label></div>'+
+   '<div class="field"><label for="f-brief">Brief</label><textarea id="f-brief">Heads of AI and risk at banks and insurers in the UK, US and EU. Angle: what an audit trail for AI agents should look like.</textarea></div>'+
+   '<button class="btn" data-submit="1">Submit request</button></div>';
+}
+
+/* ---------- render + events ---------- */
+function render(){
+  var cur=state.view==='campaign'?'campaigns':state.view;
+  document.getElementById('tabs').innerHTML=VIEWS.map(function(v){return '<button data-view="'+v[0]+'"'+(cur===v[0]?' aria-current="page"':'')+'>'+v[1]+'</button>';}).join('');
+  var busy=CAMPAIGNS.some(function(c){return STEPS.some(function(s){var x=c.steps[s.id].status;return x==='Running'||x==='Queued';})||Object.keys(c.approvals).some(function(k){return c.approvals[k].status==='Revising';});});
+  document.getElementById('rdot').className='dot'+(busy?' on':'');
+  document.getElementById('rtxt').innerHTML='<b>Runner</b> '+(busy?'working':'idle, waiting for requests or approvals');
+  var keep={};['newtodo','newfile','newfiletool'].concat(Object.keys(APPROVALS).map(function(k){return 'fb-'+k;})).forEach(function(id){var el=document.getElementById(id);if(el)keep[id]=el.value;});
+  var focus=document.activeElement&&document.activeElement.id;
+  var html=state.view==='how'?vHow():state.view==='campaigns'?vCampaigns():state.view==='campaign'?vCampaign():vRequest();
+  if(state.view==='request'&&document.getElementById('f-name'))return;
+  document.getElementById('view').innerHTML=html;
+  Object.keys(keep).forEach(function(id){var el=document.getElementById(id);if(el)el.value=keep[id];});
+  if(focus){var f=document.getElementById(focus);if(f)f.focus();}
+}
+function toast(m){var x=document.createElement('div');x.className='toast';x.textContent=m;document.body.appendChild(x);setTimeout(function(){x.remove();},1800);}
+function go(v){state.view=v;document.getElementById('view').innerHTML='';render();window.scrollTo(0,0);}
+
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-view],[data-cid],[data-sub],[data-step],[data-approve],[data-changes],[data-skip],[data-addtodo],[data-addfile],[data-submit],[data-fake]');if(!el)return;
+  e.preventDefault(); var c=cById(state.cid), d=el.dataset;
+  if(d.view)return go(d.view);
+  if(d.cid){state.cid=d.cid;state.sub='chain';return go('campaign');}
+  if(d.fake)return toast('In the real platform this opens the file');
+  if(d.sub){state.sub=d.sub;}
+  else if(d.step){c.steps[d.step].open=!c.steps[d.step].open;}
+  else if(d.approve){var a=c.approvals[d.approve];a.status='Approved';log(c,'Ruby','Approved '+APPROVALS[d.approve].name);
+    STEPS.forEach(function(s){if(s.after===d.approve)c.steps[s.id].status='Queued';});}
+  else if(d.changes){var fb=document.getElementById('fb-'+d.changes).value.trim();if(!fb){toast('Add a line of feedback first');return;}
+    var a2=c.approvals[d.changes];a2.status='Revising';a2.fbText=fb;log(c,'Ruby','Requested changes to '+APPROVALS[d.changes].doc+': "'+fb+'"');}
+  else if(d.skip){c.approvals[d.skip].status='Skipped';log(c,'Ruby','Skipped '+APPROVALS[d.skip].name);STEPS.forEach(function(s){if(s.after===d.skip)c.steps[s.id].status='Skipped';});}
+  else if(d.addtodo){var v=document.getElementById('newtodo').value.trim();if(!v)return;c.todos.push({text:v,who:'Ruby',status:'Todo',from:'Team'});log(c,'Ruby','Added a to-do: '+v);document.getElementById('newtodo').value='';}
+  else if(d.addfile){var fv=document.getElementById('newfile').value.trim();if(!fv){toast('Add a file name or link first');return;}var ft=document.getElementById('newfiletool').value;c.files.push({tool:ft,name:fv,by:'Ruby'});log(c,'Ruby','Added a file: '+fv);document.getElementById('newfile').value='';}
+  else if(d.submit){var g=function(id){return document.getElementById(id).value.trim();};
+    if(!g('f-name')){toast('Add a campaign name');return;}
+    var n=mkCampaign({name:g('f-name'),date:g('f-date'),requester:g('f-req'),hosts:g('f-hosts'),external:document.getElementById('f-ext').checked,brief:g('f-brief')});
+    CAMPAIGNS.unshift(n);state.cid=n.id;state.sub='chain';toast('Request submitted. The runner will pick it up.');return go('campaign');}
+  render();
+});
+document.addEventListener('change',function(e){var d=e.target.dataset,c=cById(state.cid);if(!c)return;
+  if(d.assign!=null){c.todos[+d.assign].who=e.target.value;log(c,'Ruby','Assigned "'+c.todos[+d.assign].text+'" to '+e.target.value);render();}
+  if(d.tstatus!=null){c.todos[+d.tstatus].status=e.target.value;render();}
+});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='newtodo'){e.preventDefault();document.querySelector('[data-addtodo]').click();}if(e.key==='Enter'&&e.target.id==='newfile'){e.preventDefault();document.querySelector('[data-addfile]').click();}});
+render();
+})();
+</script>
+</body>
+</html>
