@@ -1,4 +1,4 @@
-# Marketing Campaign Platform
+# Marketing campaign platform
 
 One place to run a webinar campaign end to end: the request, the automated setup across six tools, approvals, to-dos, files and activity.
 
